@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Study Smarter — Unit 2 At School</title>
+<style>
+  :root{
+    --ink:#16261c;
+    --paper:#fbf7ec;
+    --leaf:#3a7d44;
+    --leaf-deep:#27592f;
+    --lime:#a3d65c;
+    --highlight:#cdec7a;
+    --coral:#ee6c4d;
+    --sky:#4a90b8;
+    --gold:#f4b942;
+    --line:#d9d2bd;
+    --shadow:rgba(22,38,28,.16);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(163,214,92,.35), transparent 42%),
+      radial-gradient(circle at 85% 88%, rgba(74,144,184,.22), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:14px;
+    overflow-x:hidden;
+  }
+  .stage{
+    width:100%;max-width:540px;
+    background:#fff;
+    border:3px solid var(--ink);
+    border-radius:22px;
+    box-shadow:0 14px 0 -2px var(--ink), 0 24px 40px var(--shadow);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    min-height:min(86vh,720px);
+  }
+
+  /* ---- Top bar ---- */
+  .bar{
+    background:linear-gradient(100deg,var(--leaf),var(--leaf-deep));
+    color:#fff;padding:14px 18px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;
+  }
+  .brand{display:flex;flex-direction:column;line-height:1.05}
+  .brand .unit{font-size:.62rem;letter-spacing:.22em;font-weight:700;opacity:.85;text-transform:uppercase}
+  .brand .name{font-size:1.18rem;font-weight:800;letter-spacing:-.01em}
+  .stats{display:flex;gap:8px}
+  .chip{
+    background:rgba(255,255,255,.18);
+    border:1.5px solid rgba(255,255,255,.45);
+    border-radius:999px;padding:5px 11px;
+    font-size:.78rem;font-weight:700;
+    display:flex;align-items:center;gap:5px;
+    min-width:54px;justify-content:center;
+  }
+  .progress{height:7px;background:rgba(0,0,0,.12)}
+  .progress > i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s ease}
+
+  /* ---- Screens ---- */
+  .screen{flex:1;display:none;flex-direction:column;padding:22px 20px 26px}
+  .screen.on{display:flex}
+  .scroll{flex:1;display:flex;flex-direction:column}
+
+  h1{font-size:1.6rem;line-height:1.1;margin-bottom:6px}
+  .lede{color:#5a6b5f;font-size:.95rem;margin-bottom:20px}
+
+  /* ---- Mode menu ---- */
+  .modes{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+  .mode{
+    text-align:left;cursor:pointer;
+    border:2.5px solid var(--ink);border-radius:16px;
+    padding:16px 16px 16px 64px;position:relative;
+    background:var(--paper);
+    box-shadow:0 5px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+    font-family:inherit;color:inherit;
+  }
+  .mode:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+  .mode .ic{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border-radius:11px;
+    display:grid;place-items:center;font-size:1.3rem;
+  }
+  .mode b{display:block;font-size:1.05rem}
+  .mode span{font-size:.82rem;color:#5a6b5f}
+  .m1 .ic{background:var(--highlight)}
+  .m2 .ic{background:#bfe0f0}
+  .m3 .ic{background:#ffd9b0}
+  .m4 .ic{background:#e8d2f5}
+
+  /* ---- Card / question ---- */
+  .tag{
+    align-self:flex-start;
+    background:var(--leaf);color:#fff;font-size:.68rem;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;
+    padding:4px 12px;border-radius:999px;margin-bottom:14px;
+  }
+  .prompt{
+    background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;
+    padding:18px;margin-bottom:16px;box-shadow:0 5px 0 var(--ink);
+  }
+  .prompt .q{font-size:1.12rem;line-height:1.45;font-weight:600}
+  .prompt .q .blank{
+    display:inline-block;min-width:70px;border-bottom:3px solid var(--coral);
+    text-align:center;font-weight:800;color:var(--coral);
+  }
+  .prompt .q .blank.filled{color:var(--leaf-deep);border-bottom-color:var(--leaf)}
+  .hint{font-size:.85rem;color:#7a8a7e;margin-top:10px;font-style:italic}
+
+  .scene{
+    height:118px;border-radius:14px;margin-bottom:16px;
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    border:2.5px solid var(--ink);
+    background:linear-gradient(160deg,#eef6e0,#dcecc8);
+  }
+  .scene .emoji{font-size:3.4rem;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+  .scene.bob .emoji{animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  /* speak button big */
+  .speakbtn{
+    border:none;cursor:pointer;font-family:inherit;
+    background:var(--sky);color:#fff;border-radius:14px;
+    padding:13px;font-size:1rem;font-weight:700;width:100%;
+    box-shadow:0 5px 0 #2f6585;display:flex;gap:9px;align-items:center;justify-content:center;
+    margin-bottom:12px;transition:transform .1s,box-shadow .1s;
+  }
+  .speakbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #2f6585}
+  .speakbtn.rec{background:var(--coral);box-shadow:0 5px 0 #b94a30;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+
+  .heard{
+    text-align:center;font-size:.9rem;color:#5a6b5f;min-height:22px;margin-bottom:10px;
+  }
+  .heard b{color:var(--leaf-deep)}
+
+  /* input */
+  .answer{
+    width:100%;font-family:inherit;font-size:1.15rem;font-weight:700;
+    text-align:center;padding:14px;border-radius:14px;
+    border:2.5px solid var(--ink);background:#fff;color:var(--ink);
+    box-shadow:inset 0 2px 0 rgba(0,0,0,.05);
+    margin-bottom:12px;outline:none;
+  }
+  .answer:focus{border-color:var(--leaf);box-shadow:0 0 0 4px rgba(58,125,68,.18)}
+  .answer.good{border-color:var(--leaf);background:#eefbe9}
+  .answer.bad{border-color:var(--coral);background:#fdeee9;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  .choices{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .choice{
+    font-family:inherit;font-size:1rem;font-weight:600;text-align:left;cursor:pointer;
+    padding:13px 16px;border-radius:13px;border:2.5px solid var(--ink);
+    background:#fff;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .choice:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .choice.good{background:#dff4d4;border-color:var(--leaf)}
+  .choice.bad{background:#fadbd2;border-color:var(--coral)}
+
+  .row{display:flex;gap:10px}
+  .btn{
+    flex:1;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;
+    padding:13px;border-radius:14px;border:none;
+    background:var(--leaf);color:#fff;box-shadow:0 5px 0 var(--leaf-deep);
+    transition:transform .1s,box-shadow .1s;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--leaf-deep)}
+  .btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink);border:2.5px solid var(--ink)}
+  .btn.small{flex:0 0 auto;padding:13px 16px}
+
+  .feedback{
+    text-align:center;font-weight:700;min-height:24px;margin-bottom:6px;font-size:1rem;
+  }
+  .feedback.ok{color:var(--leaf-deep)}
+  .feedback.no{color:var(--coral)}
+
+  /* finish */
+  .finish{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:10px}
+  .finish .big{font-size:3.6rem;animation:bob 2s ease-in-out infinite}
+  .finish .score{font-size:2.2rem;font-weight:800;color:var(--leaf-deep)}
+  .finish p{color:#5a6b5f}
+
+  .foot{text-align:center;font-size:.72rem;color:#9aa79d;padding:10px}
+  .note{font-size:.78rem;color:#9aa79d;text-align:center;margin-top:14px;line-height:1.5}
+  @media(max-width:380px){h1{font-size:1.4rem}.prompt .q{font-size:1rem}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bar">
+    <div class="brand">
+      <span class="unit">Unit 2 · At School</span>
+      <span class="name">Study Smarter 🌱</span>
+    </div>
+    <div class="stats">
+      <div class="chip">⭐ <span id="pts">0</span></div>
+      <div class="chip">🔥 <span id="strk">0</span></div>
+    </div>
+  </div>
+  <div class="progress"><i id="pbar"></i></div>
+
+  <!-- HOME -->
+  <section class="screen on" id="home">
+    <div class="scroll">
+      <h1>Help Alex study smarter, not harder.</h1>
+      <p class="lede">Pick a way to practice. Listen, speak, and type the words from your lesson.</p>
+      <div class="modes">
+        <button class="mode m1" data-mode="type">
+          <span class="ic">⌨️</span>
+          <b>Type the Word</b><span>Read the clue and spell the vocabulary word.</span>
+        </button>
+        <button class="mode m2" data-mode="listen">
+          <span class="ic">🎧</span>
+          <b>Listen &amp; Type</b><span>Hear the word, then type what you hear.</span>
+        </button>
+        <button class="mode m3" data-mode="speak">
+          <span class="ic">🎤</span>
+          <b>Say It Out Loud</b><span>Read the word and say it. We'll check you.</span>
+        </button>
+        <button class="mode m4" data-mode="advice">
+          <span class="ic">💡</span>
+          <b>Study Advice Match</b><span>Match the problem to Bella's best advice.</span>
+        </button>
+      </div>
+      <p class="note">🎧 Turn your sound on. For "Say It Out Loud", open the game on an <b>https</b> link in Chrome or Safari and tap <b>Allow</b> when it asks for the microphone. No mic? You can type the word instead.</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="game">
+    <div class="scroll">
+      <span class="tag" id="modeTag">Practice</span>
+
+      <div class="scene bob" id="scene"><span class="emoji" id="sceneEmoji">📚</span></div>
+
+      <div class="prompt"><div class="q" id="qtext"></div><div class="hint" id="qhint"></div></div>
+
+      <!-- listen control -->
+      <button class="speakbtn" id="hearBtn" style="display:none">🔊 Play the word again</button>
+
+      <!-- speak control -->
+      <button class="speakbtn" id="micBtn" style="display:none">🎤 Tap and say the word</button>
+      <div class="heard" id="heard" style="display:none"></div>
+
+      <!-- typing -->
+      <input class="answer" id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type here…" style="display:none">
+
+      <!-- choices -->
+      <div class="choices" id="choices" style="display:none"></div>
+
+      <div class="feedback" id="fb"></div>
+
+      <div class="row">
+        <button class="btn ghost small" id="hearWord" title="Hear it">🔊</button>
+        <button class="btn" id="checkBtn">Check</button>
+        <button class="btn ghost small" id="skipBtn">Skip ⏭</button>
+      </div>
+      <button class="btn ghost" id="quitBtn" style="margin-top:10px">← Back to menu</button>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="screen" id="done">
+    <div class="finish">
+      <div class="big" id="doneEmoji">🎉</div>
+      <div class="score"><span id="finalPts">0</span> points</div>
+      <p id="doneMsg">Great work!</p>
+      <div class="row" style="width:100%;max-width:320px;margin-top:14px">
+        <button class="btn" id="againBtn">Play again</button>
+        <button class="btn ghost" id="menuBtn">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">High-beginner ESOL · speaking · listening · spelling</div>
+</div>
+
+<script>
+/* ---------- Content (from Unit 2 "At School") ---------- */
+const VOCAB = [
+  {word:"discouraged", emoji:"😩", clue:"Alex has many things to do and feels sad and ready to give up. He feels ____."},
+  {word:"concentrate", emoji:"🤔", clue:"It is noisy. Frank can't think clearly. He can't ____."},
+  {word:"vocabulary", emoji:"📖", clue:"New words you learn in English are called your ____."},
+  {word:"paper", emoji:"📝", clue:"Frank has to write a long ____ for his class on Monday."},
+  {word:"list", emoji:"✅", clue:"Bella says: make a to-do ____ of all the things you need to do."},
+  {word:"boring", emoji:"😴", clue:"Alex says the book is not interesting. The book is ____."},
+  {word:"active", emoji:"💪", clue:"A good reader thinks while reading. Be a more ____ reader."},
+  {word:"underline", emoji:"✏️", clue:"To mark the main ideas, you ____ the important words."},
+  {word:"advice", emoji:"💡", clue:"Bella gives Alex some helpful ____ about studying."}
+];
+
+const ADVICE = [
+  {problem:"I have too many things to do.", answer:"Make a to-do list and do the important things first.",
+   wrong:["Read the book out loud.","Take a long nap before class."]},
+  {problem:"I can't concentrate in this noisy room.", answer:"Study near a quiet place, like a library.",
+   wrong:["Turn up the music louder.","Skip your homework today."]},
+  {problem:"I can't remember new vocabulary.", answer:"Write new words on index cards and study them in your free time.",
+   wrong:["Throw away your dictionary.","Only study right before the test."]},
+  {problem:"This book is boring and I can't finish it.", answer:"Be a more active reader and underline the main ideas.",
+   wrong:["Stop reading completely.","Copy the whole book by hand."]},
+  {problem:"I'm always late for school.", answer:"Make a schedule and write the due dates on a calendar.",
+   wrong:["Sleep one more hour.","Forget about the time."]}
+];
+
+/* ---------- State ---------- */
+let mode="type", queue=[], idx=0, pts=0, streak=0, answered=false, recog=null;
+const $=id=>document.getElementById(id);
+
+const TAGS={type:"Type the Word",listen:"Listen & Type",speak:"Say It Out Loud",advice:"Study Advice Match"};
+
+/* ---------- Speech ---------- */
+function say(text, rate=.92){
+  if(!('speechSynthesis'in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=rate;u.lang='en-US';u.pitch=1;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Navigation ---------- */
+function show(scr){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(scr).classList.add('on');}
+
+document.querySelectorAll('.mode').forEach(b=>{
+  b.addEventListener('click',()=>startMode(b.dataset.mode));
+});
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startMode(m){
+  mode=m; pts=0; streak=0; idx=0; updateStats();
+  queue = (m==='advice') ? shuffle(ADVICE) : shuffle(VOCAB);
+  $('modeTag').textContent=TAGS[m];
+  show('game'); render();
+}
+
+/* ---------- Render a question ---------- */
+function render(){
+  answered=false;
+  const total=queue.length;
+  $('pbar').style.width=((idx)/total*100)+'%';
+  $('fb').textContent=''; $('fb').className='feedback';
+  $('answer').value=''; $('answer').className='answer';
+  $('answer').style.display='none';
+  $('choices').style.display='none'; $('choices').innerHTML='';
+  $('hearBtn').style.display='none';
+  $('micBtn').style.display='none';
+  $('heard').style.display='none'; $('heard').textContent='';
+  $('checkBtn').style.display='';
+  $('hearWord').style.display='';
+
+  const item=queue[idx];
+
+  if(mode==='advice'){
+    $('scene').className='scene bob';
+    $('sceneEmoji').textContent='💬';
+    $('qtext').innerHTML='Alex says: <em>“'+item.problem+'”</em><br><br>What is Bella\'s best advice?';
+    $('qhint').textContent='Tap the helpful answer.';
+    $('hearWord').onclick=()=>say(item.problem);
+    const opts=shuffle([item.answer,...item.wrong]);
+    $('choices').style.display='flex';
+    opts.forEach(o=>{
+      const b=document.createElement('button');b.className='choice';b.textContent=o;
+      b.onclick=()=>pickChoice(b,o===item.answer,item.answer);
+      $('choices').appendChild(b);
+    });
+    $('checkBtn').style.display='none';
+    return;
+  }
+
+  // vocabulary modes
+  $('sceneEmoji').textContent=item.emoji;
+  $('scene').className='scene bob';
+
+  if(mode==='type'){
+    $('qtext').innerHTML=item.clue.replace('____','<span class="blank" id="bl">______</span>');
+    $('qhint').textContent='Type the missing word. ('+item.word.length+' letters)';
+    $('answer').style.display='';
+    $('hearWord').onclick=()=>say(item.clue.replace('____','blank'));
+    setTimeout(()=>$('answer').focus(),120);
+  }
+  else if(mode==='listen'){
+    $('qtext').innerHTML='🎧 Listen, then type the word you hear.';
+    $('qhint').textContent='Tap play as many times as you need.';
+    $('answer').style.display='';
+    $('answer').placeholder='type the word…';
+    $('hearBtn').style.display='';
+    $('hearBtn').onclick=()=>say(item.word,.85);
+    $('hearWord').onclick=()=>say(item.word,.85);
+    say(item.word,.85);
+    setTimeout(()=>$('answer').focus(),120);
+  }
+  else if(mode==='speak'){
+    $('qtext').innerHTML='Say this word out loud:<br><b style="font-size:1.5rem;color:var(--leaf-deep)">'+item.word+'</b>';
+    $('qhint').textContent='Tap the microphone, then say the word clearly.';
+    $('micBtn').style.display='';
+    $('heard').style.display='block';
+    $('checkBtn').style.display='none';
+    $('hearWord').onclick=()=>say(item.word,.8);
+    setupMic(item.word);
+  }
+}
+
+/* ---------- Typing check ---------- */
+function clean(s){return (s||'').toLowerCase().trim().replace(/[^a-z]/g,'');}
+
+$('checkBtn').onclick=()=>{
+  if(answered)return;
+  const item=queue[idx];
+  const val=clean($('answer').value);
+  const ok=val===clean(item.word);
+  if(!val){return;}
+  if(ok){
+    $('answer').className='answer good';
+    if(mode==='type'){const bl=$('bl');if(bl){bl.textContent=item.word;bl.classList.add('filled');}}
+    win('Correct! 🎉 “'+item.word+'”');
+    say(item.word,.9);
+  }else{
+    $('answer').className='answer bad';
+    lose('Not yet. The word is “'+item.word+'”.');
+    say(item.word,.85);
+  }
+};
+
+/* enter key */
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')$('checkBtn').click();});
+
+/* ---------- Choice check ---------- */
+function pickChoice(btn,ok,correct){
+  if(answered)return;
+  if(ok){btn.classList.add('good');win('Yes! Great advice. ✅');say(correct);}
+  else{
+    btn.classList.add('bad');
+    [...$('choices').children].forEach(c=>{if(c.textContent===correct)c.classList.add('good');});
+    lose('Bella says: '+correct);
+  }
+}
+
+/* ---------- Speech recognition ---------- */
+let micGranted=false;
+
+function micFallback(btn,target,reason){
+  // Practice-by-typing fallback so the mode always works
+  $('heard').innerHTML='<span style="color:#9aa79d">'+reason+'</span>';
+  btn.style.display='none';
+  $('answer').style.display='';
+  $('answer').placeholder='type the word instead…';
+  $('answer').value='';
+  $('checkBtn').style.display='';
+  $('hearWord').onclick=()=>say(target,.8);
+  setTimeout(()=>$('answer').focus(),120);
+}
+
+function setupMic(target){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=$('micBtn');
+  btn.style.display='';
+  btn.classList.remove('rec');
+
+  // 1) Page must be served over https (or localhost) for the mic to work at all
+  const secure = window.isSecureContext ||
+                 location.protocol==='https:' ||
+                 location.hostname==='localhost' ||
+                 location.hostname==='127.0.0.1';
+  if(!secure){
+    micFallback(btn,target,'🔒 The microphone only works on an https web address. You can still type the word.');
+    return;
+  }
+
+  // 2) Browser must support speech recognition (Chrome / Safari / Edge)
+  if(!SR){
+    micFallback(btn,target,'This browser has no speech recognition. Try Chrome or Safari — or type the word here.');
+    return;
+  }
+
+  btn.textContent = micGranted ? '🎤 Tap and say the word' : '🎤 Tap to allow mic & start';
+
+  btn.onclick=async ()=>{
+    $('heard').textContent='';
+    // Explicitly request mic permission first — surfaces the browser prompt clearly
+    if(!micGranted && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+      btn.textContent='⏳ Allow the microphone…';
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        stream.getTracks().forEach(t=>t.stop()); // we only needed the permission
+        micGranted=true;
+      }catch(err){
+        const denied = err && (err.name==='NotAllowedError'||err.name==='SecurityError');
+        micFallback(btn,target, denied
+          ? '🎤 Microphone blocked. Allow it in your browser settings (tap the lock 🔒 icon), or type the word here.'
+          : '🎤 No microphone found. You can type the word here instead.');
+        return;
+      }
+    }
+
+    // Start recognition
+    let SRobj;
+    try{ SRobj=new SR(); }catch(e){ micFallback(btn,target,'Could not start the mic — type the word here.'); return; }
+    recog=SRobj;
+    recog.lang='en-US'; recog.interimResults=false; recog.maxAlternatives=5; recog.continuous=false;
+    let got=false;
+
+    recog.onstart=()=>{ btn.classList.add('rec'); btn.textContent='🔴 Listening… say it now'; };
+    recog.onresult=e=>{
+      got=true;
+      const alts=[...e.results[0]].map(r=>clean(r.transcript));
+      const heardTxt=e.results[0][0].transcript;
+      const ok=alts.includes(clean(target)) || alts.some(a=>a.includes(clean(target)));
+      $('heard').innerHTML='I heard: <b>'+heardTxt+'</b>';
+      btn.classList.remove('rec'); btn.textContent='🎤 Try again';
+      if(ok){ win('Perfect pronunciation! 🎤✨'); }
+      else{ lose('Close! The word is “'+target+'”. Tap 🔊 to hear it.'); }
+    };
+    recog.onerror=ev=>{
+      btn.classList.remove('rec');
+      const map={
+        'not-allowed':'🎤 Microphone blocked. Tap the lock 🔒 in the address bar and allow it.',
+        'service-not-allowed':'🎤 Microphone blocked by the browser. Allow it in settings.',
+        'no-speech':'I didn\'t hear anything — tap and try again, a little louder.',
+        'audio-capture':'🎤 No microphone found on this device.',
+        'network':'Speech needs internet — check your connection and try again.'
+      };
+      const msg=map[ev.error]||'Didn\'t catch that — tap and try again.';
+      $('heard').textContent=msg;
+      btn.textContent='🎤 Tap and say the word';
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture'){
+        micGranted=false;
+        setTimeout(()=>micFallback(btn,target,msg),1500);
+      }
+    };
+    recog.onend=()=>{
+      btn.classList.remove('rec');
+      if(!got && !answered) btn.textContent='🎤 Tap and say the word';
+    };
+
+    try{ recog.start(); }
+    catch(e){ /* already started */ }
+  };
+}
+
+/* ---------- Win / lose ---------- */
+function win(msg,quiet){
+  answered=true;
+  if(!quiet){pts+=streak>=2?15:10;streak++;}
+  $('fb').textContent=msg;$('fb').className='feedback ok';
+  updateStats();burst();
+  showNext();
+}
+function lose(msg){
+  answered=true;streak=0;
+  $('fb').textContent=msg;$('fb').className='feedback no';
+  updateStats();
+  showNext();
+}
+function showNext(){
+  $('checkBtn').style.display='none';
+  $('skipBtn').textContent='Next ➜';
+}
+
+$('skipBtn').onclick=()=>{
+  if(!answered)streak=0;
+  idx++;
+  $('skipBtn').textContent='Skip ⏭';
+  if(idx>=queue.length)finish();else render();
+  updateStats();
+};
+
+$('quitBtn').onclick=()=>{speechSynthesis.cancel();show('home');};
+
+function updateStats(){$('pts').textContent=pts;$('strk').textContent=streak;}
+
+/* ---------- Finish ---------- */
+function finish(){
+  $('pbar').style.width='100%';
+  $('finalPts').textContent=pts;
+  const max=queue.length*10;
+  let e='🌟',m='You studied smart today!';
+  if(pts>=max){e='🏆';m='Perfect! You\'re a study star!';}
+  else if(pts>=max*.6){e='🎉';m='Well done — keep practicing!';}
+  else{e='💪';m='Good try! Play again to improve.';}
+  $('doneEmoji').textContent=e;$('doneMsg').textContent=m;
+  show('done');
+}
+$('againBtn').onclick=()=>startMode(mode);
+$('menuBtn').onclick=()=>show('home');
+
+/* ---------- Confetti ---------- */
+function burst(){
+  for(let i=0;i<14;i++){
+    const c=document.createElement('div');
+    const colors=['#a3d65c','#ee6c4d','#f4b942','#4a90b8','#3a7d44'];
+    c.style.cssText=`position:fixed;top:30%;left:50%;width:9px;height:9px;border-radius:2px;
+      background:${colors[i%5]};pointer-events:none;z-index:99;`;
+    document.body.appendChild(c);
+    const ang=Math.random()*6.28,dist=80+Math.random()*120;
+    c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
+      {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist+120}px) rotate(${Math.random()*540}deg)`,opacity:0}],
+      {duration:900+Math.random()*400,easing:'cubic-bezier(.2,.6,.3,1)'}).onfinish=()=>c.remove();
+  }
+}
+</script>
+</body>
+</html>
